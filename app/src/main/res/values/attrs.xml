@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="CounterPanelView">
+        <attr name="counterPanelTitle" format="string" />
+        <attr name="counterPanelTextColor" format="color" />
+        <attr name="counterPanelBackgroundColor" format="color" />
+    </declare-styleable>
+</resources>
+

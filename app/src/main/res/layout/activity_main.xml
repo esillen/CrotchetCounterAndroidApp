@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    tools:context=".MainActivity">
+
+    <!-- Left Panel - Rows Counter -->
+    <se.esillen.crotchetcounter.CounterPanelView
+        android:id="@+id/rowsCounterPanel"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        app:counterPanelTitle="ROWS"
+        app:counterPanelTextColor="@color/rows_text"
+        app:counterPanelBackgroundColor="@color/rows_background"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/divider"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <!-- Divider -->
+    <View
+        android:id="@+id/divider"
+        android:layout_width="4dp"
+        android:layout_height="match_parent"
+        android:background="@color/divider"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <!-- Right Panel - Crochets Counter -->
+    <se.esillen.crotchetcounter.CounterPanelView
+        android:id="@+id/crochetsCounterPanel"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        app:counterPanelTitle="CROCHETS"
+        app:counterPanelTextColor="@color/crochets_text"
+        app:counterPanelBackgroundColor="@color/crochets_background"
+        app:layout_constraintStart_toEndOf="@+id/divider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
