@@ -90,8 +90,8 @@ class ControllerInputHandler(
             return false
         }
         
-        // Only handle key down events
-        if (event.action != android.view.KeyEvent.ACTION_DOWN) {
+        // Only handle key down events and prevent key repeat
+        if (event.action != android.view.KeyEvent.ACTION_DOWN || event.repeatCount > 0) {
             return false
         }
         
@@ -102,8 +102,8 @@ class ControllerInputHandler(
             if (currentTime - lastLeftTriggerTime > debounceMs) {
                 onRowIncrement()
                 lastLeftTriggerTime = currentTime
-                return true
             }
+            return true
         }
         
         // Right stick click (R3) increments crochets
@@ -111,8 +111,8 @@ class ControllerInputHandler(
             if (currentTime - lastRightTriggerTime > debounceMs) {
                 onCrochetIncrement()
                 lastRightTriggerTime = currentTime
-                return true
             }
+            return true
         }
         
         return false

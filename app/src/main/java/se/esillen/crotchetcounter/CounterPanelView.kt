@@ -3,7 +3,9 @@ package se.esillen.crotchetcounter
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import androidx.constraintlayout.widget.ConstraintLayout
+import android.view.View
+import android.view.animation.AnimationUtils
+import android.widget.FrameLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -19,7 +21,7 @@ class CounterPanelView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : ConstraintLayout(context, attrs, defStyleAttr) {
+) : FrameLayout(context, attrs, defStyleAttr) {
     
     private val binding: CounterPanelBinding
     private var viewModel: SingleCounterViewModel? = null
@@ -44,12 +46,13 @@ class CounterPanelView @JvmOverloads constructor(
                 binding.counterTitle.text = title
                 binding.counterTitle.setTextColor(textColor)
                 binding.counterValue.setTextColor(textColor)
-                setBackgroundColor(backgroundColor)
+                binding.contentContainer.setBackgroundColor(backgroundColor)
             } finally {
                 recycle()
             }
         }
     }
+    
     
     /**
      * Binds the view to a ViewModel and LifecycleOwner.
@@ -94,10 +97,37 @@ class CounterPanelView @JvmOverloads constructor(
     }
     
     /**
-     * Updates the displayed counter value.
+     * Updates the displayed counter value and plays animation.
      */
     private fun updateValue(value: Int) {
         binding.counterValue.text = String.format("%03d", value)
+        playIncrementAnimation()
+    }
+    
+    /**
+     * Plays a white flash animation when counter increments.
+     */
+    private fun playIncrementAnimation() {
+        // Load fade animation from XML
+        val fadeAnimation = AnimationUtils.loadAnimation(context, R.anim.flash_fade)
+        
+        // Show white overlay and start fade animation
+        binding.flashOverlay.apply {
+            visibility = View.VISIBLE
+            alpha = 1.0f
+            startAnimation(fadeAnimation)
+        }
+        
+        // Hide overlay after animation completes
+        fadeAnimation.setAnimationListener(object : android.view.animation.Animation.AnimationListener {
+            override fun onAnimationStart(animation: android.view.animation.Animation?) {}
+            
+            override fun onAnimationEnd(animation: android.view.animation.Animation?) {
+                binding.flashOverlay.visibility = View.GONE
+            }
+            
+            override fun onAnimationRepeat(animation: android.view.animation.Animation?) {}
+        })
     }
     
     /**
