@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:padding="24dp">
+
+    <!-- Title -->
+    <TextView
+        android:id="@+id/settingsTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Settings"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Back Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/backButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="← Back"
+        style="@style/Widget.Material3.Button.TextButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Content Container -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/settingsTitle"
+        android:layout_marginTop="8dp">
+
+        <!-- Click Mode Toggle -->
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/clickModeSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Use joystick click instead of movement"
+            android:textSize="16sp"
+            android:layout_marginBottom="0dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="When enabled, press the joystick buttons to increment counters instead of moving them."
+            android:textSize="10sp"
+            android:alpha="0.7"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Deadzone Slider -->
+        <TextView
+            android:id="@+id/deadzoneLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Deadzone: 0.50"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="0dp" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/deadzoneSlider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:valueFrom="0.0"
+            android:valueTo="1.0"
+            android:stepSize="0.01"
+            android:value="0.5"
+            android:layout_marginBottom="0dp" />
+
+        <TextView
+            android:id="@+id/deadzoneDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="How far the joystick must move before triggering. Higher values require more movement."
+            android:textSize="10sp"
+            android:alpha="0.7"
+            android:layout_marginBottom="32dp" />
+
+        <!-- Debounce Slider -->
+        <TextView
+            android:id="@+id/debounceLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Debounce Delay: 100ms"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/debounceSlider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:valueFrom="50"
+            android:valueTo="1000"
+            android:stepSize="10"
+            android:value="100"
+            android:layout_marginBottom="0dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Minimum time between counts in milliseconds. Higher values prevent accidental double-counts."
+            android:textSize="10sp"
+            android:alpha="0.7" />
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

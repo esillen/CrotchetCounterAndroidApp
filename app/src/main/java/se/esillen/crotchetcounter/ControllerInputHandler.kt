@@ -4,23 +4,19 @@ import android.view.InputDevice
 import android.view.MotionEvent
 
 /**
- * Handles game controller input with deadzone and delay to prevent accidental multiple inputs.
+ * Handles game controller input with configurable deadzone and debounce.
+ * Supports both movement mode and click mode.
  * Supports Xbox 360 controllers and most standard game controllers.
  */
 class ControllerInputHandler(
+    private val deadzone: Float,
+    private val debounceMs: Long,
+    private val clickMode: Boolean,
     private val onRowIncrement: () -> Unit,
     private val onCrochetIncrement: () -> Unit
 ) {
     
-    companion object {
-        // Deadzone threshold - joystick must move beyond this to register
-        private const val DEADZONE = 0.5f
-        
-        // Debounce delay to prevent accidental triggers when crossing deadzone
-        private const val DEBOUNCE_DELAY_MS = 100L
-    }
-    
-    // Track whether joystick is currently outside deadzone
+    // Track whether joystick is currently outside deadzone (movement mode only)
     private var leftStickActive = false
     private var rightStickActive = false
     
@@ -38,6 +34,11 @@ class ControllerInputHandler(
             return false
         }
         
+        // In click mode, motion events are ignored
+        if (clickMode) {
+            return false
+        }
+        
         val currentTime = System.currentTimeMillis()
         
         // Handle left stick (row counter)
@@ -48,7 +49,7 @@ class ControllerInputHandler(
         
         if (leftMoved && !leftStickActive) {
             // Joystick moved from neutral to active - check debounce delay
-            if (currentTime - lastLeftTriggerTime > DEBOUNCE_DELAY_MS) {
+            if (currentTime - lastLeftTriggerTime > debounceMs) {
                 onRowIncrement()
                 lastLeftTriggerTime = currentTime
             }
@@ -66,7 +67,7 @@ class ControllerInputHandler(
         
         if (rightMoved && !rightStickActive) {
             // Joystick moved from neutral to active - check debounce delay
-            if (currentTime - lastRightTriggerTime > DEBOUNCE_DELAY_MS) {
+            if (currentTime - lastRightTriggerTime > debounceMs) {
                 onCrochetIncrement()
                 lastRightTriggerTime = currentTime
             }
@@ -77,6 +78,44 @@ class ControllerInputHandler(
         }
         
         return true
+    }
+    
+    /**
+     * Handles key events from game controllers (joystick button clicks).
+     * Returns true if the event was handled.
+     */
+    fun handleKeyEvent(event: android.view.KeyEvent): Boolean {
+        // Only handle events from game controllers in click mode
+        if (!clickMode || !isGameController(event.device)) {
+            return false
+        }
+        
+        // Only handle key down events
+        if (event.action != android.view.KeyEvent.ACTION_DOWN) {
+            return false
+        }
+        
+        val currentTime = System.currentTimeMillis()
+        
+        // Left stick click (L3) increments rows
+        if (event.keyCode == android.view.KeyEvent.KEYCODE_BUTTON_THUMBL) {
+            if (currentTime - lastLeftTriggerTime > debounceMs) {
+                onRowIncrement()
+                lastLeftTriggerTime = currentTime
+                return true
+            }
+        }
+        
+        // Right stick click (R3) increments crochets
+        if (event.keyCode == android.view.KeyEvent.KEYCODE_BUTTON_THUMBR) {
+            if (currentTime - lastRightTriggerTime > debounceMs) {
+                onCrochetIncrement()
+                lastRightTriggerTime = currentTime
+                return true
+            }
+        }
+        
+        return false
     }
     
     /**
@@ -119,7 +158,7 @@ class ControllerInputHandler(
      */
     private fun hasMovedBeyondDeadzone(x: Float, y: Float): Boolean {
         val magnitude = Math.sqrt((x * x + y * y).toDouble()).toFloat()
-        return magnitude > DEADZONE
+        return magnitude > deadzone
     }
 }
 

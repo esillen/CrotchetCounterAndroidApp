@@ -1,5 +1,6 @@
 package se.esillen.crotchetcounter
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.WindowManager
@@ -43,6 +44,13 @@ class MainActivity : AppCompatActivity() {
         rowsViewModel = SingleCounterViewModel(savedRows)
         crochetsViewModel = SingleCounterViewModel(savedCrochets)
         
+        // Set up settings button
+        binding.settingsButton.setOnClickListener {
+            val intent = Intent(this, SettingsActivity::class.java)
+            startActivity(intent)
+            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        }
+        
         // Bind ViewModels to counter panels with coordination logic
         binding.rowsCounterPanel.bind(
             viewModel = rowsViewModel,
@@ -71,11 +79,42 @@ class MainActivity : AppCompatActivity() {
             }
         )
         
+        // Load controller settings
+        val deadzone = preferences.loadDeadzone()
+        val debounce = preferences.loadDebounce()
+        val clickMode = preferences.loadClickMode()
+        
         // Initialize controller input handler with coordination logic
         controllerInputHandler = ControllerInputHandler(
+            deadzone = deadzone,
+            debounceMs = debounce,
+            clickMode = clickMode,
             onRowIncrement = {
                 rowsViewModel.increment()
                 crochetsViewModel.reset() // Reset crochets when row increments
+                saveCounters()
+            },
+            onCrochetIncrement = {
+                crochetsViewModel.increment()
+                saveCounters()
+            }
+        )
+    }
+    
+    override fun onResume() {
+        super.onResume()
+        // Reload controller settings when returning from settings
+        val deadzone = preferences.loadDeadzone()
+        val debounce = preferences.loadDebounce()
+        val clickMode = preferences.loadClickMode()
+        
+        controllerInputHandler = ControllerInputHandler(
+            deadzone = deadzone,
+            debounceMs = debounce,
+            clickMode = clickMode,
+            onRowIncrement = {
+                rowsViewModel.increment()
+                crochetsViewModel.reset()
                 saveCounters()
             },
             onCrochetIncrement = {
@@ -129,6 +168,17 @@ class MainActivity : AppCompatActivity() {
             true
         } else {
             super.onGenericMotionEvent(event)
+        }
+    }
+    
+    /**
+     * Handle key events (joystick button clicks in click mode).
+     */
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        return if (controllerInputHandler.handleKeyEvent(event)) {
+            true
+        } else {
+            super.onKeyDown(keyCode, event)
         }
     }
 }
