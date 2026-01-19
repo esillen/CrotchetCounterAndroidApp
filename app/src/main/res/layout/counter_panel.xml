@@ -91,13 +91,4 @@
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Flash overlay for animation with blend mode -->
-    <View
-        android:id="@+id/flashOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#FFFFFFFF"
-        android:alpha="0"
-        android:visibility="gone" />
-
 </FrameLayout>

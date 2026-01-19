@@ -1,10 +1,14 @@
 package se.esillen.crotchetcounter
 
+import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
-import android.view.animation.AnimationUtils
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -31,6 +35,9 @@ class CounterPanelView @JvmOverloads constructor(
     
     init {
         binding = CounterPanelBinding.inflate(LayoutInflater.from(context), this, true)
+        
+        // Enable hardware layer for ColorMatrix performance
+        binding.contentContainer.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         
         // Read custom attributes
         context.theme.obtainStyledAttributes(
@@ -105,29 +112,44 @@ class CounterPanelView @JvmOverloads constructor(
     }
     
     /**
-     * Plays a white flash animation when counter increments.
+     * Plays a complementary color animation when counter increments.
+     * Animates from inverted colors back to normal over 500ms.
      */
     private fun playIncrementAnimation() {
-        // Load fade animation from XML
-        val fadeAnimation = AnimationUtils.loadAnimation(context, R.anim.flash_fade)
+        // Create ColorMatrix for color inversion
+        val colorMatrix = ColorMatrix()
+        val paint = Paint()
         
-        // Show white overlay and start fade animation
-        binding.flashOverlay.apply {
-            visibility = View.VISIBLE
-            alpha = 1.0f
-            startAnimation(fadeAnimation)
-        }
-        
-        // Hide overlay after animation completes
-        fadeAnimation.setAnimationListener(object : android.view.animation.Animation.AnimationListener {
-            override fun onAnimationStart(animation: android.view.animation.Animation?) {}
+        // Animate from inverted (1.0) to normal (0.0) colors
+        ValueAnimator.ofFloat(1f, 0f).apply {
+            duration =1000
+            interpolator = DecelerateInterpolator()
             
-            override fun onAnimationEnd(animation: android.view.animation.Animation?) {
-                binding.flashOverlay.visibility = View.GONE
+            addUpdateListener { animator ->
+                val value = animator.animatedValue as Float
+                
+                // Interpolate between inverted and normal colors
+                // value = 1.0: fully inverted (complementary colors)
+                // value = 0.0: normal colors
+                colorMatrix.set(floatArrayOf(
+                    1f - 2f * value,  0f,              0f,              0f, 255f * value,  // Red
+                    0f,               1f - 2f * value, 0f,              0f, 255f * value,  // Green
+                    0f,               0f,              1f - 2f * value, 0f, 255f * value,  // Blue
+                    0f,               0f,              0f,              1f, 0f             // Alpha
+                ))
+                
+                // Apply color filter to the entire view hierarchy
+                if (value > 0.01f) {
+                    paint.colorFilter = ColorMatrixColorFilter(colorMatrix)
+                    binding.contentContainer.setLayerType(View.LAYER_TYPE_HARDWARE, paint)
+                } else {
+                    // Remove filter when animation completes
+                    binding.contentContainer.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+                }
             }
             
-            override fun onAnimationRepeat(animation: android.view.animation.Animation?) {}
-        })
+            start()
+        }
     }
     
     /**
